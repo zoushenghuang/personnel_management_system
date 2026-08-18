@@ -5,13 +5,14 @@ import {
 } from 'antd';
 import { 
   PlusOutlined, EditOutlined, DeleteOutlined, SearchOutlined,
-  UserOutlined, TeamOutlined 
+  UserOutlined, TeamOutlined, DownloadOutlined 
 } from '@ant-design/icons';
 import type { ColumnsType } from 'antd/es/table';
 import dayjs from 'dayjs';
 import { employeeApi } from '../../services/employee';
-import { departmentApi } from '../../services/department';
-import { positionApi } from '../../services/position';
+import { getDepartments } from '../../services/department';
+import { getPositions } from '../../services/position';
+import { exportEmployees } from '../../services/export';
 import type { Employee, Department, Position } from '../../types';
 import './index.less';
 
@@ -54,8 +55,8 @@ const EmployeePage: React.FC = () => {
   // 获取部门列表
   const fetchDepartments = async () => {
     try {
-      const response = await departmentApi.getAllDepartments();
-      setDepartments(response.data.data);
+      const data = await getDepartments();
+      setDepartments(data);
     } catch (error) {
       message.error('获取部门列表失败');
     }
@@ -64,8 +65,8 @@ const EmployeePage: React.FC = () => {
   // 获取岗位列表
   const fetchPositions = async () => {
     try {
-      const response = await positionApi.getAllPositions();
-      setPositions(response.data.data);
+      const data = await getPositions();
+      setPositions(data);
     } catch (error) {
       message.error('获取岗位列表失败');
     }
@@ -315,13 +316,28 @@ const EmployeePage: React.FC = () => {
 
         {/* 操作按钮 */}
         <div style={{ marginBottom: 16 }}>
-          <Button 
-            type="primary" 
-            icon={<PlusOutlined />}
-            onClick={() => handleOpenModal()}
-          >
-            新增员工
-          </Button>
+          <Space>
+            <Button 
+              type="primary" 
+              icon={<PlusOutlined />}
+              onClick={() => handleOpenModal()}
+            >
+              新增员工
+            </Button>
+            <Button 
+              icon={<DownloadOutlined />}
+              onClick={async () => {
+                try {
+                  await exportEmployees();
+                  message.success('导出成功');
+                } catch (error) {
+                  message.error('导出失败');
+                }
+              }}
+            >
+              导出Excel
+            </Button>
+          </Space>
         </div>
 
         {/* 员工表格 */}

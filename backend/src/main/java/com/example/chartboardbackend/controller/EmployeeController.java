@@ -1,5 +1,6 @@
 package com.example.chartboardbackend.controller;
 
+import com.example.chartboardbackend.annotation.OperationLogger;
 import com.example.chartboardbackend.dto.ApiResponse;
 import com.example.chartboardbackend.dto.EmployeeDTO;
 import com.example.chartboardbackend.entity.Employee;
@@ -41,6 +42,13 @@ public class EmployeeController {
         return ResponseEntity.ok(ApiResponse.success(employee));
     }
     
+    @GetMapping("/user/{username}")
+    @Operation(summary = "根据用户名获取员工", description = "根据登录用户名获取员工信息")
+    public ResponseEntity<ApiResponse<EmployeeDTO>> getEmployeeByUsername(@PathVariable String username) {
+        EmployeeDTO employee = employeeService.getEmployeeByUsername(username);
+        return ResponseEntity.ok(ApiResponse.success(employee));
+    }
+    
     @GetMapping("/search")
     @Operation(summary = "搜索员工", description = "根据条件搜索员工")
     public ResponseEntity<ApiResponse<List<EmployeeDTO>>> searchEmployees(
@@ -74,6 +82,7 @@ public class EmployeeController {
     
     @PostMapping
     @Operation(summary = "创建员工", description = "新增员工信息")
+    @OperationLogger("创建员工")
     public ResponseEntity<ApiResponse<EmployeeDTO>> createEmployee(@RequestBody Employee employee) {
         EmployeeDTO createdEmployee = employeeService.createEmployee(employee);
         return ResponseEntity.ok(ApiResponse.success("员工创建成功", createdEmployee));
@@ -81,6 +90,7 @@ public class EmployeeController {
     
     @PutMapping("/{id}")
     @Operation(summary = "更新员工", description = "更新员工信息")
+    @OperationLogger("更新员工信息")
     public ResponseEntity<ApiResponse<EmployeeDTO>> updateEmployee(
             @PathVariable Long id, 
             @RequestBody Employee employee) {
@@ -90,6 +100,7 @@ public class EmployeeController {
     
     @PatchMapping("/{id}/status")
     @Operation(summary = "更新员工状态", description = "更新员工在职状态")
+    @OperationLogger("更新员工状态")
     public ResponseEntity<ApiResponse<EmployeeDTO>> updateEmployeeStatus(
             @PathVariable Long id, 
             @RequestParam Integer status) {
@@ -99,6 +110,7 @@ public class EmployeeController {
     
     @DeleteMapping("/{id}")
     @Operation(summary = "删除员工", description = "删除员工信息")
+    @OperationLogger("删除员工")
     public ResponseEntity<ApiResponse<Void>> deleteEmployee(@PathVariable Long id) {
         employeeService.deleteEmployee(id);
         return ResponseEntity.ok(ApiResponse.success("员工删除成功", null));

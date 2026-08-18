@@ -1,5 +1,6 @@
 package com.example.chartboardbackend.controller;
 
+import com.example.chartboardbackend.annotation.OperationLogger;
 import com.example.chartboardbackend.dto.ApiResponse;
 import com.example.chartboardbackend.entity.Position;
 import com.example.chartboardbackend.service.PositionService;
@@ -56,6 +57,7 @@ public class PositionController {
     
     @PostMapping
     @Operation(summary = "创建岗位", description = "新增岗位信息")
+    @OperationLogger("创建岗位")
     public ResponseEntity<ApiResponse<Position>> createPosition(@RequestBody Position position) {
         Position createdPosition = positionService.createPosition(position);
         return ResponseEntity.ok(ApiResponse.success("岗位创建成功", createdPosition));
@@ -63,6 +65,7 @@ public class PositionController {
     
     @PutMapping("/{id}")
     @Operation(summary = "更新岗位", description = "更新岗位信息")
+    @OperationLogger("更新岗位信息")
     public ResponseEntity<ApiResponse<Position>> updatePosition(
             @PathVariable Long id, 
             @RequestBody Position position) {
@@ -72,6 +75,7 @@ public class PositionController {
     
     @DeleteMapping("/{id}")
     @Operation(summary = "删除岗位", description = "删除岗位信息")
+    @OperationLogger("删除岗位")
     public ResponseEntity<ApiResponse<Void>> deletePosition(@PathVariable Long id) {
         positionService.deletePosition(id);
         return ResponseEntity.ok(ApiResponse.success("岗位删除成功", null));

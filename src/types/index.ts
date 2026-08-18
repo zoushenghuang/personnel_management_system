@@ -63,49 +63,71 @@ export interface Position {
   description?: string;
 }
 
-// 考勤记录类型
+// 考勤记录类型（对齐后端 AttendanceDTO）
 export interface Attendance {
   id?: number;
   employeeId: number;
   employeeName?: string;
+  employeeNo?: string;
+  departmentName?: string;
   attendanceDate: string;
   checkInTime?: string;
   checkOutTime?: string;
+  checkInLocation?: string;
+  checkOutLocation?: string;
   workHours?: number;
+  overtimeHours?: number;
   status?: string;
+  isLate?: boolean;
+  isEarlyLeave?: boolean;
+  lateMinutes?: number;
+  earlyLeaveMinutes?: number;
   remark?: string;
 }
 
-// 薪资记录类型
+// 薪资记录类型（对齐后端 SalaryDTO）
 export interface Salary {
   id?: number;
   employeeId: number;
   employeeName?: string;
+  employeeNo?: string;
+  departmentName?: string;
   salaryMonth: string;
   baseSalary?: number;
-  bonus?: number;
-  allowance?: number;
+  performanceSalary?: number;
   overtimePay?: number;
-  deduction?: number;
+  mealAllowance?: number;
+  transportAllowance?: number;
+  otherAllowance?: number;
   socialSecurity?: number;
-  tax?: number;
-  actualSalary?: number;
+  housingFund?: number;
+  personalTax?: number;
+  lateDeduction?: number;
+  absenceDeduction?: number;
+  otherDeduction?: number;
+  grossSalary?: number;
+  netSalary?: number;
+  attendanceDays?: number;
+  overtimeHours?: number;
   status?: string;
+  paymentDate?: string;
   remark?: string;
 }
 
 // 培训项目类型
 export interface Training {
-  id?: number;
+  id: number;
   title: string;
   content?: string;
   trainer?: string;
-  location?: string;
-  startDate?: string;
-  endDate?: string;
+  location: string;
+  startDate: string;
+  endDate: string;
   maxParticipants?: number;
-  status?: string;
+  status: string;
   remark?: string;
+  registeredCount?: number;
+  completedCount?: number;
 }
 
 // 员工培训记录类型

@@ -9,6 +9,13 @@ import {
   MonitorOutlined,
   IdcardOutlined,
   ApartmentOutlined,
+  BankOutlined,
+  SolutionOutlined,
+  ScheduleOutlined,
+  DollarCircleOutlined,
+  ReadOutlined,
+  DashboardOutlined,
+  FileTextOutlined,
 } from '@ant-design/icons';
 import { useAuthStore } from '../../store/authStore';
 import { changePassword } from '../../services/api';
@@ -21,15 +28,25 @@ const MainLayout: React.FC = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const { user, logout, checkAuth } = useAuthStore();
-  const [collapsed, setCollapsed] = useState(false);
   const [passwordModalVisible, setPasswordModalVisible] = useState(false);
   const [form] = Form.useForm();
 
   // 根据路径获取选中的菜单key
   const getSelectedKey = () => {
+    if (location.pathname === '/dashboard') return 'dashboard';
     if (location.pathname === '/employees') return 'employees';
+    if (location.pathname === '/departments') return 'departments';
+    if (location.pathname === '/positions') return 'positions';
+    if (location.pathname === ROUTES.ATTENDANCES) return 'attendances';
+    if (location.pathname === ROUTES.SALARIES) return 'salaries';
+    if (location.pathname === ROUTES.TRAININGS) return 'trainings';
     if (location.pathname === ROUTES.USER_MANAGE) return 'users';
-    return 'employees'; // 默认选中员工管理
+    if (location.pathname === '/logs') return 'logs';
+    if (location.pathname === '/my-info') return 'my-info';
+    if (location.pathname === '/my-attendance') return 'my-attendance';
+    if (location.pathname === '/my-salary') return 'my-salary';
+    if (location.pathname === '/my-training') return 'my-training';
+    return 'dashboard'; // 默认选中数据概览
   };
 
   const [selectedKey, setSelectedKey] = useState(getSelectedKey());
@@ -88,40 +105,161 @@ const MainLayout: React.FC = () => {
     },
   ];
 
-  const menuItems = [
-    {
-      key: 'hr',
-      icon: <ApartmentOutlined />,
-      label: '人事管理',
-      children: [
+  // 判断是否为管理员
+  const isAdmin = user?.role === 'ADMIN';
+
+  // 根据角色生成菜单
+  const getMenuItems = () => {
+    if (isAdmin) {
+      // 管理员菜单：所有功能
+      return [
         {
-          key: 'employees',
-          icon: <IdcardOutlined />,
-          label: '员工管理',
+          key: 'dashboard',
+          icon: <DashboardOutlined />,
+          label: '数据概览',
           onClick: () => {
-            setSelectedKey('employees');
-            navigate('/employees');
+            setSelectedKey('dashboard');
+            navigate('/dashboard');
           },
         },
-      ],
-    },
-    {
-      key: 'system',
-      icon: <MonitorOutlined />,
-      label: '系统管理',
-      children: [
         {
-          key: 'users',
-          icon: <TeamOutlined />,
-          label: '用户管理',
-          onClick: () => {
-            setSelectedKey('users');
-            navigate(ROUTES.USER_MANAGE);
-          },
+          key: 'hr',
+          icon: <ApartmentOutlined />,
+          label: '人事管理',
+          children: [
+            {
+              key: 'employees',
+              icon: <IdcardOutlined />,
+              label: '员工管理',
+              onClick: () => {
+                setSelectedKey('employees');
+                navigate('/employees');
+              },
+            },
+            {
+              key: 'departments',
+              icon: <BankOutlined />,
+              label: '部门管理',
+              onClick: () => {
+                setSelectedKey('departments');
+                navigate('/departments');
+              },
+            },
+            {
+              key: 'positions',
+              icon: <SolutionOutlined />,
+              label: '岗位管理',
+              onClick: () => {
+                setSelectedKey('positions');
+                navigate('/positions');
+              },
+            },
+            {
+              key: 'attendances',
+              icon: <ScheduleOutlined />,
+              label: '考勤管理',
+              onClick: () => {
+                setSelectedKey('attendances');
+                navigate('/attendances');
+              },
+            },
+            {
+              key: 'salaries',
+              icon: <DollarCircleOutlined />,
+              label: '薪资管理',
+              onClick: () => {
+                setSelectedKey('salaries');
+                navigate('/salaries');
+              },
+            },
+            {
+              key: 'trainings',
+              icon: <ReadOutlined />,
+              label: '培训管理',
+              onClick: () => {
+                setSelectedKey('trainings');
+                navigate('/trainings');
+              },
+            },
+          ],
         },
-      ],
-    },
-  ];
+        {
+          key: 'system',
+          icon: <MonitorOutlined />,
+          label: '系统管理',
+          children: [
+            {
+              key: 'users',
+              icon: <TeamOutlined />,
+              label: '用户管理',
+              onClick: () => {
+                setSelectedKey('users');
+                navigate(ROUTES.USER_MANAGE);
+              },
+            },
+            {
+              key: 'logs',
+              icon: <FileTextOutlined />,
+              label: '操作日志',
+              onClick: () => {
+                setSelectedKey('logs');
+                navigate('/logs');
+              },
+            },
+          ],
+        },
+      ];
+    } else {
+      // 普通员工菜单：只能看个人信息
+      return [
+        {
+          key: 'personal',
+          icon: <UserOutlined />,
+          label: '个人中心',
+          children: [
+            {
+              key: 'my-info',
+              icon: <IdcardOutlined />,
+              label: '我的信息',
+              onClick: () => {
+                setSelectedKey('my-info');
+                navigate('/my-info');
+              },
+            },
+            {
+              key: 'my-attendance',
+              icon: <ScheduleOutlined />,
+              label: '我的考勤',
+              onClick: () => {
+                setSelectedKey('my-attendance');
+                navigate('/my-attendance');
+              },
+            },
+            {
+              key: 'my-salary',
+              icon: <DollarCircleOutlined />,
+              label: '我的薪资',
+              onClick: () => {
+                setSelectedKey('my-salary');
+                navigate('/my-salary');
+              },
+            },
+            {
+              key: 'my-training',
+              icon: <ReadOutlined />,
+              label: '我的培训',
+              onClick: () => {
+                setSelectedKey('my-training');
+                navigate('/my-training');
+              },
+            },
+          ],
+        },
+      ];
+    }
+  };
+
+  const menuItems = getMenuItems();
 
   return (
     <Layout className="main-layout">
@@ -140,16 +278,8 @@ const MainLayout: React.FC = () => {
 
       <Layout className="main-content-layout">
         <Sider
-          collapsible
-          collapsed={collapsed}
-          onCollapse={setCollapsed}
           width={200}
           className="main-sider"
-          // trigger={
-          //   <div style={{ background: '#ffffff', color: '#000' }}>
-          //     {collapsed ? '>' : '<'}
-          //   </div>
-          // }
         >
           <Menu
             mode="inline"
@@ -159,7 +289,7 @@ const MainLayout: React.FC = () => {
           />
         </Sider>
 
-        <Layout className="content-wrapper" style={{ marginLeft: collapsed ? 80 : 200 }}>
+        <Layout className="content-wrapper">
           <Content className="main-content">
             <Outlet />
           </Content>

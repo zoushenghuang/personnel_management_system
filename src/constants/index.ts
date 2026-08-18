@@ -6,6 +6,11 @@ export const ROUTES = {
   LOGIN: '/login',
   HOME: '/',
   EMPLOYEES: '/employees',
+  DEPARTMENTS: '/departments',
+  POSITIONS: '/positions',
+  ATTENDANCES: '/attendances',
+  SALARIES: '/salaries',
+  TRAININGS: '/trainings',
   USER_MANAGE: '/users',
 } as const;
 

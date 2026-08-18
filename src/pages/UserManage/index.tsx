@@ -8,6 +8,7 @@ import './index.less';
 
 const UserManagePage: React.FC = () => {
   const [users, setUsers] = useState<User[]>([]);
+  const [employees, setEmployees] = useState<any[]>([]);
   const [loading, setLoading] = useState(false);
   const [modalVisible, setModalVisible] = useState(false);
   const [editingUser, setEditingUser] = useState<User | null>(null);
@@ -25,8 +26,27 @@ const UserManagePage: React.FC = () => {
     }
   };
 
+  const fetchEmployees = async () => {
+    try {
+      const response = await axios.get('/api/employees');
+      // 确保响应数据是数组
+      if (response.data && Array.isArray(response.data)) {
+        setEmployees(response.data);
+      } else if (response.data && response.data.data && Array.isArray(response.data.data)) {
+        // 如果数据在 data.data 中（ApiResponse 格式）
+        setEmployees(response.data.data);
+      } else {
+        setEmployees([]);
+      }
+    } catch (error) {
+      console.error('获取员工列表失败', error);
+      setEmployees([]);
+    }
+  };
+
   useEffect(() => {
     fetchUsers();
+    fetchEmployees();
   }, []);
 
   const handleAdd = () => {
@@ -40,6 +60,7 @@ const UserManagePage: React.FC = () => {
     form.setFieldsValue({
       username: user.username,
       role: user.role,
+      employeeId: user.employeeId,
     });
     setModalVisible(true);
   };
@@ -182,6 +203,21 @@ const UserManagePage: React.FC = () => {
               <Select.Option value={USER_ROLES.USER}>普通用户</Select.Option>
               <Select.Option value={USER_ROLES.ADMIN}>管理员</Select.Option>
             </Select>
+          </Form.Item>
+
+          <Form.Item name="employeeId" label="关联员工">
+            <Select 
+              placeholder="请选择关联员工（可选）" 
+              allowClear
+              showSearch
+              filterOption={(input, option) =>
+                (option?.label ?? '').toLowerCase().includes(input.toLowerCase())
+              }
+              options={Array.isArray(employees) ? employees.map(emp => ({
+                label: `${emp.name} (${emp.empNo})`,
+                value: emp.id,
+              })) : []}
+            />
           </Form.Item>
         </Form>
       </Modal>

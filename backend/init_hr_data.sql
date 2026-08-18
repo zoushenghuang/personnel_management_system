@@ -2,6 +2,7 @@
 -- Database: hr_management
 
 -- 删除已存在的表（按依赖关系倒序删除）
+DROP TABLE IF EXISTS sys_operation_log;
 DROP TABLE IF EXISTS hr_employee_training;
 DROP TABLE IF EXISTS hr_training;
 DROP TABLE IF EXISTS hr_salary;
@@ -134,7 +135,7 @@ CREATE TABLE hr_attendance (
     check_in_time TIME COMMENT '上班打卡时间',
     check_out_time TIME COMMENT '下班打卡时间',
     work_hours DECIMAL(4,2) COMMENT '工作时长（小时）',
-    status VARCHAR(20) DEFAULT 'NORMAL' COMMENT '状态：NORMAL-正常，LATE-迟到，EARLY-早退，ABSENT-缺勤，LEAVE-请假',
+    status VARCHAR(20) DEFAULT '正常' COMMENT '状态：正常-正常，迟到-迟到，早退-早退，缺勤-缺勤，请假-请假，出差-出差',
     remark VARCHAR(500) COMMENT '备注',
     create_time DATETIME DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
     update_time DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
@@ -258,14 +259,29 @@ INSERT INTO hr_employee (emp_no, name, gender, birth_date, phone, email, dept_id
 ('EMP007', '周九', 1, '1996-02-14', '13800138007', 'zhoujiu@company.com', 8, 7, '2022-05-10', 1, '本科'),
 ('EMP008', '吴十', 0, '1991-09-08', '13800138008', 'wushi@company.com', 4, 8, '2020-07-01', 1, '本科');
 
+-- 更新管理员用户关联员工ID（admin 对应 张三）
+UPDATE sys_user SET employee_id = 1 WHERE username = 'admin';
+
+-- 插入普通员工用户
+-- admin123 的 BCrypt 哈希: $2a$10$xZilb2QY7aImPU5CuRvfUeuuzLTSnVsEjONY9EMGjdoIXEXCKkHFC
+-- user123 的 BCrypt 哈希: $2a$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2uheWG/igi
+INSERT INTO sys_user (username, password, employee_id, status) VALUES
+('user', '$2a$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2uheWG/igi', 3, 1),
+('zoushenghuang', '$2a$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2uheWG/igi', 5, 1);
+
+-- 关联普通员工角色（user 对应 王五，zoushenghuang 对应 钱七，角色为普通员工）
+INSERT INTO sys_user_role (user_id, role_id) VALUES 
+(2, 3),
+(3, 3);
+
 -- 插入示例考勤数据（最近一周）
 INSERT INTO hr_attendance (employee_id, attendance_date, check_in_time, check_out_time, work_hours, status) VALUES
-(1, CURDATE() - INTERVAL 6 DAY, '09:00:00', '18:00:00', 8.0, 'NORMAL'),
-(1, CURDATE() - INTERVAL 5 DAY, '09:05:00', '18:00:00', 7.9, 'LATE'),
-(1, CURDATE() - INTERVAL 4 DAY, '09:00:00', '18:00:00', 8.0, 'NORMAL'),
-(2, CURDATE() - INTERVAL 6 DAY, '09:00:00', '18:00:00', 8.0, 'NORMAL'),
-(2, CURDATE() - INTERVAL 5 DAY, '09:00:00', '18:00:00', 8.0, 'NORMAL'),
-(3, CURDATE() - INTERVAL 6 DAY, '09:00:00', '17:50:00', 7.8, 'EARLY');
+(1, CURDATE() - INTERVAL 6 DAY, '09:00:00', '18:00:00', 8.0, '正常'),
+(1, CURDATE() - INTERVAL 5 DAY, '09:05:00', '18:00:00', 7.9, '迟到'),
+(1, CURDATE() - INTERVAL 4 DAY, '09:00:00', '18:00:00', 8.0, '正常'),
+(2, CURDATE() - INTERVAL 6 DAY, '09:00:00', '18:00:00', 8.0, '正常'),
+(2, CURDATE() - INTERVAL 5 DAY, '09:00:00', '18:00:00', 8.0, '正常'),
+(3, CURDATE() - INTERVAL 6 DAY, '09:00:00', '17:50:00', 7.8, '早退');
 
 -- 插入示例薪资数据
 INSERT INTO hr_salary (employee_id, salary_month, base_salary, bonus, allowance, overtime_pay, deduction, social_security, tax, actual_salary, status) VALUES
@@ -285,6 +301,27 @@ INSERT INTO hr_employee_training (employee_id, training_id, status) VALUES
 (6, 2, 'REGISTERED'),
 (7, 1, 'REGISTERED'),
 (8, 3, 'REGISTERED');
+
+-- ============================================
+-- 7. 操作日志表
+-- ============================================
+
+CREATE TABLE sys_operation_log (
+    id BIGINT PRIMARY KEY AUTO_INCREMENT COMMENT '日志ID',
+    username VARCHAR(50) COMMENT '操作用户',
+    operation VARCHAR(100) COMMENT '操作描述',
+    method VARCHAR(200) COMMENT '方法名',
+    params TEXT COMMENT '请求参数',
+    ip VARCHAR(50) COMMENT 'IP地址',
+    location VARCHAR(100) COMMENT '操作地点',
+    status VARCHAR(20) COMMENT '操作状态：成功/失败',
+    error_msg TEXT COMMENT '错误信息',
+    execution_time BIGINT COMMENT '执行时长（毫秒）',
+    create_time DATETIME DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+    INDEX idx_username (username),
+    INDEX idx_create_time (create_time),
+    INDEX idx_status (status)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='操作日志表';
 
 -- 完成初始化
 SELECT '数据库初始化完成！' AS message;

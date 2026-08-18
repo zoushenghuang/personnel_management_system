@@ -1,5 +1,6 @@
 package com.example.chartboardbackend.controller;
 
+import com.example.chartboardbackend.annotation.OperationLogger;
 import com.example.chartboardbackend.dto.ApiResponse;
 import com.example.chartboardbackend.dto.DepartmentTreeDTO;
 import com.example.chartboardbackend.entity.Department;
@@ -57,6 +58,7 @@ public class DepartmentController {
     
     @PostMapping
     @Operation(summary = "创建部门", description = "新增部门信息")
+    @OperationLogger("创建部门")
     public ResponseEntity<ApiResponse<Department>> createDepartment(@RequestBody Department department) {
         Department createdDepartment = departmentService.createDepartment(department);
         return ResponseEntity.ok(ApiResponse.success("部门创建成功", createdDepartment));
@@ -64,6 +66,7 @@ public class DepartmentController {
     
     @PutMapping("/{id}")
     @Operation(summary = "更新部门", description = "更新部门信息")
+    @OperationLogger("更新部门信息")
     public ResponseEntity<ApiResponse<Department>> updateDepartment(
             @PathVariable Long id, 
             @RequestBody Department department) {
@@ -73,6 +76,7 @@ public class DepartmentController {
     
     @DeleteMapping("/{id}")
     @Operation(summary = "删除部门", description = "删除部门信息")
+    @OperationLogger("删除部门")
     public ResponseEntity<ApiResponse<Void>> deleteDepartment(@PathVariable Long id) {
         departmentService.deleteDepartment(id);
         return ResponseEntity.ok(ApiResponse.success("部门删除成功", null));

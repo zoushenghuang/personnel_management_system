@@ -1,52 +1,67 @@
-import axios from 'axios';
-import type { Employee, ApiResponse } from '../types';
+import api from './api';
+import type { Employee } from '../types';
 
-const API_BASE_URL = '/api/employees';
+// 获取所有员工
+export const getEmployees = async (): Promise<Employee[]> => {
+  const response = await api.get('/api/employees');
+  return response.data;
+};
 
+// 根据ID获取员工
+export const getEmployeeById = async (id: number): Promise<Employee> => {
+  const response = await api.get(`/api/employees/${id}`);
+  return response.data;
+};
+
+// 搜索员工
+export const searchEmployees = async (params: { name?: string; deptId?: number; status?: number }): Promise<Employee[]> => {
+  const response = await api.get('/api/employees/search', { params });
+  return response.data;
+};
+
+// 根据部门获取员工
+export const getEmployeesByDepartment = async (deptId: number): Promise<Employee[]> => {
+  const response = await api.get(`/api/employees/department/${deptId}`);
+  return response.data;
+};
+
+// 创建员工
+export const createEmployee = async (employee: Partial<Employee>): Promise<Employee> => {
+  const response = await api.post('/api/employees', employee);
+  return response.data;
+};
+
+// 更新员工
+export const updateEmployee = async (id: number, employee: Partial<Employee>): Promise<Employee> => {
+  const response = await api.put(`/api/employees/${id}`, employee);
+  return response.data;
+};
+
+// 删除员工
+export const deleteEmployee = async (id: number): Promise<void> => {
+  await api.delete(`/api/employees/${id}`);
+};
+
+// 保留旧的 employeeApi 以兼容现有代码
 export const employeeApi = {
-  // 获取所有员工
-  getAllEmployees: () => 
-    axios.get<ApiResponse<Employee[]>>(API_BASE_URL),
-
-  // 根据ID获取员工
-  getEmployeeById: (id: number) => 
-    axios.get<ApiResponse<Employee>>(`${API_BASE_URL}/${id}`),
-
-  // 根据工号获取员工
-  getEmployeeByEmpNo: (empNo: string) => 
-    axios.get<ApiResponse<Employee>>(`${API_BASE_URL}/empNo/${empNo}`),
-
-  // 搜索员工
-  searchEmployees: (params: { name?: string; deptId?: number; status?: number }) => 
-    axios.get<ApiResponse<Employee[]>>(`${API_BASE_URL}/search`, { params }),
-
-  // 根据部门获取员工
-  getEmployeesByDepartment: (deptId: number) => 
-    axios.get<ApiResponse<Employee[]>>(`${API_BASE_URL}/department/${deptId}`),
-
-  // 根据状态获取员工
-  getEmployeesByStatus: (status: number) => 
-    axios.get<ApiResponse<Employee[]>>(`${API_BASE_URL}/status/${status}`),
-
-  // 获取在职员工数量
-  getActiveEmployeeCount: () => 
-    axios.get<ApiResponse<number>>(`${API_BASE_URL}/count/active`),
-
-  // 创建员工
-  createEmployee: (employee: Employee) => 
-    axios.post<ApiResponse<Employee>>(API_BASE_URL, employee),
-
-  // 更新员工
-  updateEmployee: (id: number, employee: Employee) => 
-    axios.put<ApiResponse<Employee>>(`${API_BASE_URL}/${id}`, employee),
-
-  // 更新员工状态
-  updateEmployeeStatus: (id: number, status: number) => 
-    axios.patch<ApiResponse<Employee>>(`${API_BASE_URL}/${id}/status`, null, {
-      params: { status }
-    }),
-
-  // 删除员工
-  deleteEmployee: (id: number) => 
-    axios.delete<ApiResponse<void>>(`${API_BASE_URL}/${id}`),
+  getAllEmployees: async () => {
+    const data = await getEmployees();
+    return { data: { data } };
+  },
+  searchEmployees: async (params: any) => {
+    const data = await searchEmployees(params);
+    return { data: { data } };
+  },
+  createEmployee: async (employee: any) => {
+    const data = await createEmployee(employee);
+    return { data: { data } };
+  },
+  updateEmployee: async (id: number, employee: any) => {
+    const data = await updateEmployee(id, employee);
+    return { data: { data } };
+  },
+  deleteEmployee: async (id: number) => {
+    await deleteEmployee(id);
+    return { data: { data: null } };
+  },
 };

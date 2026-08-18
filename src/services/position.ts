@@ -1,38 +1,37 @@
-import axios from 'axios';
-import type { Position, ApiResponse } from '../types';
+import api from './api';
+import type { Position } from '../types';
 
-const API_BASE_URL = '/api/positions';
+// 获取所有岗位
+export const getPositions = async (): Promise<Position[]> => {
+  const response = await api.get('/api/positions');
+  return response.data;
+};
 
-export const positionApi = {
-  // 获取所有岗位
-  getAllPositions: () => 
-    axios.get<ApiResponse<Position[]>>(API_BASE_URL),
+// 根据ID获取岗位
+export const getPositionById = async (id: number): Promise<Position> => {
+  const response = await api.get(`/api/positions/${id}`);
+  return response.data;
+};
 
-  // 根据ID获取岗位
-  getPositionById: (id: number) => 
-    axios.get<ApiResponse<Position>>(`${API_BASE_URL}/${id}`),
+// 根据部门获取岗位
+export const getPositionsByDepartment = async (deptId: number): Promise<Position[]> => {
+  const response = await api.get(`/api/positions/department/${deptId}`);
+  return response.data;
+};
 
-  // 根据编码获取岗位
-  getPositionByCode: (positionCode: string) => 
-    axios.get<ApiResponse<Position>>(`${API_BASE_URL}/code/${positionCode}`),
+// 创建岗位
+export const createPosition = async (position: Partial<Position>): Promise<Position> => {
+  const response = await api.post('/api/positions', position);
+  return response.data;
+};
 
-  // 根据部门获取岗位
-  getPositionsByDepartment: (deptId: number) => 
-    axios.get<ApiResponse<Position[]>>(`${API_BASE_URL}/department/${deptId}`),
+// 更新岗位
+export const updatePosition = async (id: number, position: Partial<Position>): Promise<Position> => {
+  const response = await api.put(`/api/positions/${id}`, position);
+  return response.data;
+};
 
-  // 根据状态获取岗位
-  getPositionsByStatus: (status: number) => 
-    axios.get<ApiResponse<Position[]>>(`${API_BASE_URL}/status/${status}`),
-
-  // 创建岗位
-  createPosition: (position: Position) => 
-    axios.post<ApiResponse<Position>>(API_BASE_URL, position),
-
-  // 更新岗位
-  updatePosition: (id: number, position: Position) => 
-    axios.put<ApiResponse<Position>>(`${API_BASE_URL}/${id}`, position),
-
-  // 删除岗位
-  deletePosition: (id: number) => 
-    axios.delete<ApiResponse<void>>(`${API_BASE_URL}/${id}`),
+// 删除岗位
+export const deletePosition = async (id: number): Promise<void> => {
+  await api.delete(`/api/positions/${id}`);
 };

@@ -4,9 +4,11 @@ import com.example.chartboardbackend.dto.EmployeeDTO;
 import com.example.chartboardbackend.entity.Department;
 import com.example.chartboardbackend.entity.Employee;
 import com.example.chartboardbackend.entity.Position;
+import com.example.chartboardbackend.entity.User;
 import com.example.chartboardbackend.repository.DepartmentRepository;
 import com.example.chartboardbackend.repository.EmployeeRepository;
 import com.example.chartboardbackend.repository.PositionRepository;
+import com.example.chartboardbackend.repository.UserRepository;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -26,6 +28,9 @@ public class EmployeeService {
     
     @Autowired
     private PositionRepository positionRepository;
+    
+    @Autowired
+    private UserRepository userRepository;
     
     /**
      * 获取所有员工列表
@@ -53,6 +58,37 @@ public class EmployeeService {
         Employee employee = employeeRepository.findByEmpNo(empNo)
                 .orElseThrow(() -> new RuntimeException("员工不存在，工号: " + empNo));
         return convertToDTO(employee);
+    }
+    
+    /**
+     * 根据用户名获取员工
+     */
+    public EmployeeDTO getEmployeeByUsername(String username) {
+        // 先查找用户
+        User user = userRepository.findByUsername(username)
+                .orElseThrow(() -> new RuntimeException("用户不存在: " + username));
+        
+        // 如果用户有关联的员工ID
+        if (user.getEmployeeId() != null) {
+            Employee employee = employeeRepository.findById(user.getEmployeeId())
+                    .orElse(null);
+            if (employee != null) {
+                return convertToDTO(employee);
+            }
+        }
+        
+        // 否则尝试通过用户名匹配工号（假设用户名就是工号）
+        Employee employee = employeeRepository.findByEmpNo(username).orElse(null);
+        if (employee != null) {
+            return convertToDTO(employee);
+        }
+        
+        // 如果都找不到，返回一个空的 DTO（包含基本用户信息）
+        EmployeeDTO dto = new EmployeeDTO();
+        dto.setName(username);
+        dto.setEmpNo("未关联");
+        dto.setStatusText("未关联员工");
+        return dto;
     }
     
     /**

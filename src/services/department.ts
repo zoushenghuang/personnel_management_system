@@ -1,38 +1,37 @@
-import axios from 'axios';
-import type { Department, ApiResponse } from '../types';
+import api from './api';
+import type { Department } from '../types';
 
-const API_BASE_URL = '/api/departments';
+// 获取所有部门
+export const getDepartments = async (): Promise<Department[]> => {
+  const response = await api.get('/api/departments');
+  return response.data;
+};
 
-export const departmentApi = {
-  // 获取所有部门
-  getAllDepartments: () => 
-    axios.get<ApiResponse<Department[]>>(API_BASE_URL),
+// 获取部门树
+export const getDepartmentTree = async () => {
+  const response = await api.get('/api/departments/tree');
+  return response.data;
+};
 
-  // 获取部门树
-  getDepartmentTree: () => 
-    axios.get<ApiResponse<Department[]>>(`${API_BASE_URL}/tree`),
+// 根据ID获取部门
+export const getDepartmentById = async (id: number): Promise<Department> => {
+  const response = await api.get(`/api/departments/${id}`);
+  return response.data;
+};
 
-  // 根据ID获取部门
-  getDepartmentById: (id: number) => 
-    axios.get<ApiResponse<Department>>(`${API_BASE_URL}/${id}`),
+// 创建部门
+export const createDepartment = async (department: Partial<Department>): Promise<Department> => {
+  const response = await api.post('/api/departments', department);
+  return response.data;
+};
 
-  // 根据编码获取部门
-  getDepartmentByCode: (deptCode: string) => 
-    axios.get<ApiResponse<Department>>(`${API_BASE_URL}/code/${deptCode}`),
+// 更新部门
+export const updateDepartment = async (id: number, department: Partial<Department>): Promise<Department> => {
+  const response = await api.put(`/api/departments/${id}`, department);
+  return response.data;
+};
 
-  // 获取子部门
-  getChildDepartments: (parentId: number) => 
-    axios.get<ApiResponse<Department[]>>(`${API_BASE_URL}/children/${parentId}`),
-
-  // 创建部门
-  createDepartment: (department: Department) => 
-    axios.post<ApiResponse<Department>>(API_BASE_URL, department),
-
-  // 更新部门
-  updateDepartment: (id: number, department: Department) => 
-    axios.put<ApiResponse<Department>>(`${API_BASE_URL}/${id}`, department),
-
-  // 删除部门
-  deleteDepartment: (id: number) => 
-    axios.delete<ApiResponse<void>>(`${API_BASE_URL}/${id}`),
+// 删除部门
+export const deleteDepartment = async (id: number): Promise<void> => {
+  await api.delete(`/api/departments/${id}`);
 };

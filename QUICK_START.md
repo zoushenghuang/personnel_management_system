@@ -56,8 +56,19 @@ npm run dev
 #### 4. 访问系统
 
 - 前端地址: http://localhost:5173
-- 登录账号: admin / admin123
 - Swagger文档: http://localhost:8080/swagger-ui.html
+
+**测试账号：**
+
+管理员账号：
+- 用户名: `admin`
+- 密码: `admin123`
+- 权限: 可访问所有功能模块
+
+普通员工账号：
+- 用户名: `user`
+- 密码: `user123`
+- 权限: 只能访问个人中心
 
 ### 功能演示
 

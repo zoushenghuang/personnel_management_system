@@ -1,5 +1,6 @@
 package com.example.chartboardbackend.controller;
 
+import com.example.chartboardbackend.annotation.OperationLogger;
 import com.example.chartboardbackend.entity.User;
 import com.example.chartboardbackend.service.UserService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -49,6 +50,7 @@ public class UserController {
     
     @PostMapping
     @Operation(summary = "创建用户", description = "在系统中创建一个新用户")
+    @OperationLogger(value = "创建用户", type = "新增")
     public ResponseEntity<User> createUser(
             @Parameter(description = "用户信息", required = true) 
             @RequestBody User user) {
@@ -59,6 +61,7 @@ public class UserController {
     
     @PutMapping("/{id}")
     @Operation(summary = "更新用户", description = "更新指定ID的用户信息")
+    @OperationLogger(value = "更新用户", type = "修改")
     public ResponseEntity<User> updateUser(
             @Parameter(description = "用户ID", required = true) 
             @PathVariable Long id,
@@ -80,6 +83,7 @@ public class UserController {
     
     @DeleteMapping("/{id}")
     @Operation(summary = "删除用户", description = "根据ID删除用户")
+    @OperationLogger(value = "删除用户", type = "删除")
     public ResponseEntity<Void> deleteUser(
             @Parameter(description = "用户ID", required = true) 
             @PathVariable Long id) {
