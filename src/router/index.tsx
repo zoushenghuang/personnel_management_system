@@ -4,6 +4,7 @@ import { useAuthStore } from '../store/authStore';
 import { message } from 'antd';
 import LoginPage from '../pages/Login';
 import MainLayout from '../components/Layout/MainLayout';
+import AgentPage from '../pages/Agent';
 import DashboardPage from '../pages/Dashboard';
 import UserManagePage from '../pages/UserManage';
 import EmployeePage from '../pages/Employee';
@@ -78,6 +79,10 @@ export const routes: RouteObject[] = [
             <DashboardPage />
           </AdminRoute>
         ),
+      },
+      {
+        path: 'agent',
+        element: <AdminRoute><AgentPage /></AdminRoute>,
       },
       // 管理员路由
       {

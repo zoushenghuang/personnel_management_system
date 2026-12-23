@@ -14,6 +14,7 @@ import {
   ScheduleOutlined,
   DollarCircleOutlined,
   ReadOutlined,
+  RobotOutlined,
   DashboardOutlined,
   FileTextOutlined,
 } from '@ant-design/icons';
@@ -33,6 +34,7 @@ const MainLayout: React.FC = () => {
 
   // 根据路径获取选中的菜单key
   const getSelectedKey = () => {
+    if (location.pathname === '/agent') return 'agent';
     if (location.pathname === '/dashboard') return 'dashboard';
     if (location.pathname === '/employees') return 'employees';
     if (location.pathname === '/departments') return 'departments';
@@ -121,6 +123,12 @@ const MainLayout: React.FC = () => {
             setSelectedKey('dashboard');
             navigate('/dashboard');
           },
+        },
+        {
+          key: 'agent',
+          icon: <RobotOutlined />,
+          label: '智能助手',
+          onClick: () => navigate('/agent'),
         },
         {
           key: 'hr',
